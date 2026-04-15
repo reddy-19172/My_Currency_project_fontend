@@ -6,6 +6,8 @@ function App() {
   const [result, setResult] = useState("")
   const [preview, setPreview] = useState(null)
 
+  const API_URL = "https://my-currency-project-3.onrender.com"
+
   // Handle file selection
   const handleFileChange = e => {
     const selectedFile = e.target.files[0]
@@ -26,10 +28,18 @@ function App() {
     const formData = new FormData()
     formData.append("file", file)
 
-    setResult("⏳ Processing image...")
+    setResult("⏳ Waking server...")
 
     try {
-      const res = await fetch("http://127.0.0.1:10000/predict", {
+      // 🔥 Wake server (Render sleep fix)
+      await fetch(API_URL)
+
+      // wait 5–10 sec
+      await new Promise(resolve => setTimeout(resolve, 8000))
+
+      setResult("⏳ Processing image...")
+
+      const res = await fetch(`${API_URL}/predict`, {
         method: "POST",
         body: formData,
       })
@@ -60,7 +70,7 @@ function App() {
       {/* Button */}
       <button onClick={uploadImage}>Analyze</button>
 
-      {/* Image Preview */}
+      {/* Preview */}
       {preview && (
         <img src={preview} alt="preview" className="preview-img" />
       )}
